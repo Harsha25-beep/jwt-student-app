@@ -6,81 +6,124 @@ import "./App.css";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const API = `${API_URL.trim().replace(/\/+$/, "")}/api`;
  
-// Styles for the pop-up boxes
-const popupStyles = `
-.popup-background {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(15, 35, 60, 0.55);
-    z-index: 10;
+// Your photo. Upload a picture named my-photo.jpg to the GitHub
+// repository and it appears here. Until then, the drawing is shown.
+const PHOTO_URL =
+    "https://raw.githubusercontent.com/Harsha25-beep/jwt-student-app/main/my-photo.jpg";
+
+// Drawing shown when there is no photo
+function DemoPhoto() {
+    return (
+        <svg
+            className="photo"
+            viewBox="0 0 210 250"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+            aria-label="Drawing of a student"
+        >
+            <rect width="210" height="250" fill="#f9d98b" />
+            <path d="M14 250c0-46 36-66 91-66s91 20 91 66z" fill="#0b5563" />
+            <path d="M80 150h50v40c0 14-11 25-25 25s-25-11-25-25z" fill="#a9683f" />
+            <path d="M76 184l29 32-22 18-19-44z" fill="#ffffff" />
+            <path d="M134 184l-29 32 22 18 19-44z" fill="#ffffff" />
+            <ellipse cx="58" cy="116" rx="9" ry="13" fill="#a9683f" />
+            <ellipse cx="152" cy="116" rx="9" ry="13" fill="#a9683f" />
+            <path d="M60 92c0-34 90-34 90 0v28c0 32-22 52-45 52s-45-20-45-52z" fill="#c07d50" />
+            <path d="M54 108c-8-52 18-76 58-74 36 0 54 28 44 74-6-8-9-18-10-28-22 6-52 4-68-8-6 12-16 20-24 36z" fill="#1f2a30" />
+            <circle cx="86" cy="116" r="5" fill="#1f2a30" />
+            <circle cx="124" cy="116" r="5" fill="#1f2a30" />
+            <path d="M76 101q10-6 19-1M115 100q10-5 19 1" fill="none" stroke="#1f2a30" strokeWidth="4" strokeLinecap="round" />
+            <path d="M87 142q18 16 36 0" fill="none" stroke="#7a3f22" strokeWidth="4" strokeLinecap="round" />
+        </svg>
+    );
 }
 
-.popup {
-    width: 100%;
-    max-width: 420px;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-sizing: border-box;
-    padding: 24px;
-    background: white;
-    color: #333;
-    text-align: left;
-    border-radius: 10px;
-    border-top: 6px solid #1769aa;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+function Photo() {
+    const [missing, setMissing] = useState(false);
+
+    if (missing) {
+        return <DemoPhoto />;
+    }
+
+    return (
+        <img
+            className="photo"
+            src={PHOTO_URL}
+            alt="Profile"
+            onError={() => setMissing(true)}
+        />
+    );
 }
 
-.popup h2 {
-    margin: 0 0 12px;
+// Text box with a label that floats up when you type
+function Field({ label, ...inputProps }) {
+    return (
+        <label className="field">
+            <input placeholder=" " {...inputProps} />
+            <span>{label}</span>
+        </label>
+    );
 }
 
-.popup-details {
-    margin: 12px 0;
-    padding: 12px;
-    background: #f1f4f9;
-    border-radius: 5px;
+// Classroom drawings that drift across the login background
+const doodles = [
+    "M2 12 24 3l22 9-22 9zM12 17v11c7 6 17 6 24 0V17M46 12v14",
+    "M24 10C18 5 9 5 3 7v30c6-2 15-2 21 3 6-5 15-5 21-3V7c-6-2-15-2-21 3zM24 10v30",
+    "M8 40l3-12L34 5l9 9-23 23zM29 10l9 9M11 28l9 9",
+    "M3 32 32 3l13 13-29 29zM10 25l5 5M17 18l7 7M24 11l5 5",
+    "M24 4a14 14 0 0 0-8 25v6h16v-6a14 14 0 0 0-8-25zM18 41h12",
+    "M18 4h12M20 4v14L7 40c-1 3 0 5 3 5h28c3 0 4-2 3-5L28 18V4M13 31h22"
+];
+
+function Doodles() {
+    return (
+        <div className="doodles" aria-hidden="true">
+            {[...doodles, ...doodles].map((shape, i) => (
+                <svg
+                    key={i}
+                    viewBox="0 0 48 48"
+                    style={{
+                        left: `${(i * 37 + 4) % 96}%`,
+                        "--size": `${38 + (i % 4) * 14}px`,
+                        "--time": `${20 + (i % 5) * 5}s`,
+                        "--delay": `${i * -4.3}s`
+                    }}
+                >
+                    <path d={shape} />
+                </svg>
+            ))}
+        </div>
+    );
 }
 
-.popup-form, .popup-form label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+// Small pieces of coloured paper for a newly added student
+function Confetti() {
+    return (
+        <span className="confetti" aria-hidden="true">
+            {Array.from({ length: 22 }, (_, i) => (
+                <i
+                    key={i}
+                    style={{
+                        "--x": `${Math.cos(i * 2.4) * (70 + (i % 5) * 22)}px`,
+                        "--y": `${Math.sin(i * 2.4) * (60 + (i % 4) * 22)}px`,
+                        "--turn": `${i * 97}deg`,
+                        "--c": `var(--c${i % 5})`
+                    }}
+                />
+            ))}
+        </span>
+    );
 }
 
-.popup-form {
-    gap: 14px;
+// "Meena Kumari" becomes "MK"
+function initials(name) {
+    return name
+        .split(" ")
+        .slice(0, 2)
+        .map(word => word[0])
+        .join("")
+        .toUpperCase();
 }
-
-.popup-error {
-    margin: 0;
-    color: #b3261e;
-    font-weight: bold;
-}
-
-.popup-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 16px;
-}
-
-.popup-buttons button {
-    margin: 0;
-}
-
-button.secondary {
-    background: #e3e8ef;
-    color: #174a87;
-}
-
-button.secondary:hover {
-    background: #cfd8e3;
-}
-`;
 
 // A box that opens on top of the page. The Escape key closes it.
 function Popup({ title, onClose, children }) {
@@ -94,7 +137,6 @@ function Popup({ title, onClose, children }) {
 
     return (
         <div className="popup-background">
-            <style>{popupStyles}</style>
             <div
                 className="popup"
                 role="dialog"
@@ -123,10 +165,33 @@ function App() {
     // The student being edited (shows the edit pop-up)
     const [editing, setEditing] = useState(null);
     const [editError, setEditError] = useState("");
+    // These only control animations
+    const [busy, setBusy] = useState(false);
+    const [denied, setDenied] = useState(false);
+    const [fresh, setFresh] = useState(null);
+    const [leavingId, setLeavingId] = useState(null);
+
+    // Hide success messages after 4 seconds
+    useEffect(() => {
+        if (!message.includes("success")) return;
+        const timer = setTimeout(() => setMessage(""), 4000);
+        return () => clearTimeout(timer);
+    }, [message]);
+
+    // Tilt the ID card towards the mouse
+    const tiltCard = (e) => {
+        const x = e.clientX / window.innerWidth - 0.5;
+        const y = e.clientY / window.innerHeight - 0.5;
+        e.currentTarget.style.setProperty("--tilt-x", `${y * -16}deg`);
+        e.currentTarget.style.setProperty("--tilt-y", `${x * 26}deg`);
+        e.currentTarget.style.setProperty("--shine", `${x * 160 + 50}%`);
+    };
  
     // Login and receive the JWT from Express
     const handleLogin = async (e) => {
         e.preventDefault();
+        setBusy(true);
+        setDenied(false);
  
         try {
             const response = await axios.post(
@@ -145,6 +210,9 @@ function App() {
             setMessage(
                 error.response?.data?.message || "Login failed"
             );
+            setDenied(true);
+        } finally {
+            setBusy(false);
         }
     };
  
@@ -174,7 +242,7 @@ function App() {
         e.preventDefault();
  
         try {
-            await axios.post(
+            const response = await axios.post(
                 `${API}/students`,
                 { name, course },
                 {
@@ -184,6 +252,7 @@ function App() {
                 }
             );
  
+            setFresh({ id: response.data.student.id, added: true });
             setName("");
             setCourse("");
             setMessage("Student added successfully!");
@@ -225,6 +294,7 @@ function App() {
                 }
             );
 
+            setFresh({ id: editing.id, added: false });
             setEditing(null);
             setName("");
             setCourse("");
@@ -240,6 +310,8 @@ function App() {
 
     // Delete a student
     const deleteStudent = async (id) => {
+        setLeavingId(id);
+
         try {
             await axios.delete(
                 `${API}/students/${id}`,
@@ -256,6 +328,8 @@ function App() {
             setMessage(
                 error.response?.data?.message || "Delete failed"
             );
+        } finally {
+            setLeavingId(null);
         }
     };
  
@@ -267,101 +341,189 @@ function App() {
         setMessage("Logged out successfully");
     };
  
-    return (
-        <div className="container">
-            <h1>Secure Student Management</h1>
-            <p className="message">{message}</p>
- 
-            {!token ? (
-                <form onSubmit={handleLogin} className="login">
-                    <h2>User Login</h2>
- 
-                    <input
-                        type="text"
-                        placeholder="Username"
-                        value={username}
-                        onChange={e => setUsername(e.target.value)}
-                        required
-                    />
- 
-                    <input
-                        type="password"
-                        placeholder="Password"
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                        required
-                    />
- 
-                    <button type="submit">Login</button>
-                </form>
-            ) : (
-                <div>
-                    <h2>Student Dashboard</h2>
-                    <p>JWT Authentication Successful!</p>
- 
-                    <button onClick={logout}>Logout</button>
-                    <button onClick={() => fetchStudents()}>
-                        Get Students
-                    </button>
- 
-                    <form onSubmit={addStudent} className="add-form">
-                        <h3>Add New Student</h3>
- 
-                        <input
-                            placeholder="Student Name"
-                            value={name}
-                            onChange={e => setName(e.target.value)}
-                            required
-                        />
- 
-                        <input
-                            placeholder="Course"
-                            value={course}
-                            onChange={e => setCourse(e.target.value)}
-                            required
-                        />
- 
-                        <button type="submit">Add Student</button>
-                    </form>
- 
-                    <h3>Student List</h3>
- 
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Course</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
- 
-                        <tbody>
-                            {students.map(student => (
-                                <tr key={student.id}>
-                                    <td>{student.id}</td>
-                                    <td>{student.name}</td>
-                                    <td>{student.course}</td>
-                                    <td>
-                                        <button
-                                            onClick={() => openEdit(student)}
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            onClick={() =>
-                                                deleteStudent(student.id)
-                                            }
-                                        >
-                                            Delete
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+    // Success messages are green; everything else is red
+    const notice = message && (
+        <p
+            className={
+                message.includes("success") ? "message success" : "message"
+            }
+            role="status"
+        >
+            {message}
+        </p>
+    );
+
+    if (!token) {
+        return (
+            <main className="login-page" onPointerMove={tiltCard}>
+                <div className="glow glow-1" />
+                <div className="glow glow-2" />
+                <div className="glow glow-3" />
+                <Doodles />
+
+                <div className="id-side">
+                    <div className="id-hanger">
+                        <div className="lanyard" />
+                        <div className="clip" />
+                        <div
+                            className={denied ? "id-shake" : ""}
+                            onAnimationEnd={() => setDenied(false)}
+                        >
+                            <div className="id-card">
+                                <Photo />
+                                <h2>Admin</h2>
+                                <p>Student records</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            )}
+
+                <div className="login-side">
+                    <form onSubmit={handleLogin} className="login">
+                        <h1>
+                            <span><b>Secure</b></span>{" "}
+                            <span><b>Student</b></span>{" "}
+                            <span><b>Management</b></span>
+                        </h1>
+                        <p>Log in to add, edit and view student records.</p>
+
+                        {notice}
+
+                        <Field
+                            label="Username"
+                            type="text"
+                            autoComplete="username"
+                            value={username}
+                            onChange={e => setUsername(e.target.value)}
+                            required
+                        />
+
+                        <Field
+                            label="Password"
+                            type="password"
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={e => setPassword(e.target.value)}
+                            required
+                        />
+
+                        <button type="submit" disabled={busy}>
+                            {busy && <span className="spinner" />}
+                            {busy ? "Logging in" : "Login"}
+                        </button>
+                    </form>
+                </div>
+            </main>
+        );
+    }
+
+    return (
+        <>
+            <header className="topbar">
+                <Photo />
+                <h1>Secure Student Management</h1>
+                <button onClick={logout}>Logout</button>
+            </header>
+
+            <div className="toast">{notice}</div>
+
+            <main className="dashboard">
+                <form onSubmit={addStudent} className="add-form">
+                    <h2>Add a student</h2>
+
+                    <Field
+                        label="Student name"
+                        value={name}
+                        onChange={e => setName(e.target.value)}
+                        required
+                    />
+
+                    <Field
+                        label="Course"
+                        value={course}
+                        onChange={e => setCourse(e.target.value)}
+                        required
+                    />
+
+                    <button type="submit">Add student</button>
+                </form>
+
+                <section>
+                    <div className="list-heading">
+                        <h2>
+                            Student list
+                            {students.length > 0 && (
+                                <span key={students.length} className="count">
+                                    {students.length}
+                                </span>
+                            )}
+                        </h2>
+                        <button
+                            className="secondary"
+                            onClick={() => fetchStudents()}
+                        >
+                            Get students
+                        </button>
+                    </div>
+
+                    {students.length === 0 ? (
+                        <p className="empty">
+                            No students to show. Click Get students to load
+                            the list, or add a new student.
+                        </p>
+                    ) : (
+                        <ul className="cards">
+                            {students.map((student, i) => {
+                                const isFresh = fresh?.id === student.id;
+
+                                return (
+                                    <li
+                                        key={student.id}
+                                        className={[
+                                            "card",
+                                            isFresh && "fresh",
+                                            leavingId === student.id &&
+                                                "leaving"
+                                        ].filter(Boolean).join(" ")}
+                                        style={{
+                                            "--i": i,
+                                            "--c": `var(--c${student.id % 5})`
+                                        }}
+                                    >
+                                        <span className="badge">
+                                            {initials(student.name)}
+                                            {isFresh && fresh.added && (
+                                                <Confetti />
+                                            )}
+                                        </span>
+                                        <h3>{student.name}</h3>
+                                        <p>{student.course}</p>
+                                        <small>ID {student.id}</small>
+                                        <div className="actions">
+                                            <button
+                                                className="secondary"
+                                                onClick={() =>
+                                                    openEdit(student)
+                                                }
+                                            >
+                                                Edit
+                                            </button>
+                                            <button
+                                                className="danger"
+                                                onClick={() =>
+                                                    deleteStudent(student.id)
+                                                }
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </section>
+            </main>
 
             {duplicate && (
                 <Popup
@@ -397,33 +559,29 @@ function App() {
                     onClose={() => setEditing(null)}
                 >
                     <form onSubmit={saveEdit} className="popup-form">
-                        <label>
-                            Name
-                            <input
-                                autoFocus
-                                value={editing.name}
-                                onChange={e =>
-                                    setEditing({
-                                        ...editing,
-                                        name: e.target.value
-                                    })
-                                }
-                                required
-                            />
-                        </label>
-                        <label>
-                            Course
-                            <input
-                                value={editing.course}
-                                onChange={e =>
-                                    setEditing({
-                                        ...editing,
-                                        course: e.target.value
-                                    })
-                                }
-                                required
-                            />
-                        </label>
+                        <Field
+                            label="Name"
+                            autoFocus
+                            value={editing.name}
+                            onChange={e =>
+                                setEditing({
+                                    ...editing,
+                                    name: e.target.value
+                                })
+                            }
+                            required
+                        />
+                        <Field
+                            label="Course"
+                            value={editing.course}
+                            onChange={e =>
+                                setEditing({
+                                    ...editing,
+                                    course: e.target.value
+                                })
+                            }
+                            required
+                        />
                         {editError && (
                             <p className="popup-error" role="alert">
                                 {editError}
@@ -442,7 +600,7 @@ function App() {
                     </form>
                 </Popup>
             )}
-        </div>
+        </>
     );
 }
  
