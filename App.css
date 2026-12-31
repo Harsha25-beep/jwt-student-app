@@ -499,23 +499,57 @@ button:focus-visible {
     list-style: none;
 }
 
-/* Every student gets a small ID card */
+/* Every student gets a small ID card with a front and a back */
 .card {
-    position: relative;
+    perspective: 1000px;
+    cursor: pointer;
+    animation: deal 0.6s var(--spring) calc(var(--i) * 80ms + 0.2s) backwards;
+    transition: transform 0.35s var(--spring);
+}
+
+.card:hover {
+    transform: translateY(-8px) rotate(-1.5deg);
+}
+
+.card.flipped:hover {
+    transform: translateY(-4px);
+}
+
+.flipper {
+    display: grid;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.8s var(--glide);
+}
+
+.card.flipped .flipper {
+    transform: rotateY(180deg);
+}
+
+/* Both sides share one grid cell, so they are always the same size */
+.face {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 0 16px 18px;
     border-radius: 20px;
     background: linear-gradient(var(--c) 62px, white 62px);
     text-align: center;
     box-shadow: 0 6px 16px rgba(6, 47, 58, 0.16);
-    animation: deal 0.6s var(--spring) calc(var(--i) * 80ms + 0.2s) backwards;
-    transition: transform 0.35s var(--spring), box-shadow 0.3s;
+    backface-visibility: hidden;
+    transition: box-shadow 0.3s;
 }
 
-.card::before {
+.card:hover .face {
+    box-shadow: 0 22px 34px rgba(6, 47, 58, 0.26);
+}
+
+.face::before {
     content: "";
+    flex: none;
     width: 44px;
     height: 9px;
     margin-top: 11px;
@@ -523,24 +557,77 @@ button:focus-visible {
     background: var(--mist);
 }
 
-.card:hover {
-    transform: translateY(-8px) rotate(-1.5deg);
-    box-shadow: 0 22px 34px rgba(6, 47, 58, 0.26);
+.back {
+    transform: rotateY(180deg);
+}
+
+.back .photo {
+    flex: none;
+    width: 92px;
+    height: 106px;
+    margin: 12px 0 8px;
+    box-sizing: border-box;
+    border: 4px solid white;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(6, 47, 58, 0.25);
+}
+
+.back dl {
+    width: 100%;
+    margin: 8px 0 10px;
+}
+
+.back dl div {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 0;
+    border-top: 1px solid #d5e2e2;
+    font-size: 15px;
+    line-height: 1.35;
+    text-align: left;
+}
+
+.back dt {
+    color: var(--muted);
+}
+
+.back dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* Text button that turns the card over */
+button.turn {
+    margin-top: auto;
+    padding: 6px 10px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--peacock);
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+button.turn:hover {
+    background: var(--mist);
 }
 
 .badge {
     position: relative;
     display: grid;
     place-items: center;
-    width: 70px;
-    height: 70px;
-    margin: 12px 0 10px;
+    flex: none;
+    width: 96px;
+    height: 96px;
+    margin: 14px 0 12px;
     box-sizing: border-box;
-    border: 5px solid white;
+    border: 6px solid white;
     border-radius: 50%;
     background: var(--c);
     color: white;
-    font: 700 25px/1 "Baloo 2", "Segoe UI", sans-serif;
+    font: 700 34px/1 "Baloo 2", "Segoe UI", sans-serif;
 }
 
 .card h3 {
@@ -556,7 +643,7 @@ button:focus-visible {
 }
 
 .card small {
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     color: var(--muted);
     font-size: 14px;
 }
@@ -564,7 +651,7 @@ button:focus-visible {
 .actions {
     display: flex;
     gap: 8px;
-    margin-top: auto;
+    margin-top: 8px;
 }
 
 .actions button {
@@ -652,6 +739,59 @@ button:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 14px;
+}
+
+.field-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.photo-picker {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.photo-picker .photo {
+    flex: none;
+    width: 86px;
+    height: 100px;
+    border-radius: 14px;
+}
+
+.photo-picker > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.choose-photo {
+    position: relative;
+    overflow: hidden;
+    padding: 9px 18px;
+    border: 2px solid var(--peacock);
+    border-radius: 999px;
+    color: var(--peacock);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.choose-photo:hover {
+    background: var(--mist);
+}
+
+.choose-photo:focus-within {
+    outline: 3px solid var(--marigold);
+    outline-offset: 2px;
+}
+
+/* The real file box is invisible but still works with the keyboard */
+.choose-photo input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
 }
 
 .popup-error {
@@ -798,8 +938,13 @@ button:focus-visible {
         gap: 22px 14px;
     }
 
-    .card {
+    .face {
         padding: 0 8px 16px;
+    }
+
+    /* On narrow cards, each label sits above its detail */
+    .back dl div {
+        display: block;
     }
 
     .actions {
