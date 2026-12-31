@@ -82,10 +82,17 @@ function App() {
             setMessage("Student added successfully!");
             await fetchStudents();
         } catch (error) {
-            setMessage(
+                       const errorText =
                 error.response?.data?.message ||
-                "Unable to add student"
-            );
+                "Unable to add student";
+
+            // 409 means the student already exists: show a pop-up box
+            if (error.response?.status === 409) {
+                setMessage("");
+                window.alert(errorText);
+            } else {
+                setMessage(errorText);
+            }
         }
     };
  
