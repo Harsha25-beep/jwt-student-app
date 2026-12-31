@@ -1,67 +1,828 @@
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&display=swap");
+
+/* ---------- Colours and basics ---------- */
+:root {
+    --peacock: #0b5563;
+    --peacock-dark: #062f3a;
+    --marigold: #f9b61a;
+    --coral: #ff6b4a;
+    --mist: #e8f2f1;
+    --ink: #14303a;
+    --muted: #4d676f;
+    --danger: #a8322a;
+    /* Colours for the student cards and confetti */
+    --c0: #0f7c86;
+    --c1: #d9472b;
+    --c2: #7c3f98;
+    --c3: #2b7d4f;
+    --c4: #b45309;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+    color-scheme: light;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: #f1f4f9;
+    background: var(--mist);
+    color: var(--ink);
+    font-family: "Hind", "Segoe UI", sans-serif;
 }
- 
-.container {
-    width: 80%;
-    margin: 40px auto;
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 2px 12px #ccc;
+
+#root {
+    width: 100%;
+    border: none;
+    text-align: left;
+    letter-spacing: normal;
 }
- 
+
 h1, h2, h3 {
-    color: #174a87;
+    margin: 0;
+    color: var(--peacock-dark);
+    font-family: "Baloo 2", "Segoe UI", sans-serif;
+    font-weight: 700;
+    letter-spacing: normal;
+    line-height: 1.15;
 }
- 
-.login, .add-form {
+
+button {
+    position: relative;
+    overflow: hidden;
+    padding: 11px 20px;
+    border: 2px solid var(--peacock);
+    border-radius: 999px;
+    background: var(--peacock);
+    color: white;
+    font: 600 16px/1.3 "Hind", "Segoe UI", sans-serif;
+    cursor: pointer;
+    transition: transform 0.25s var(--spring), background 0.2s, color 0.2s;
+}
+
+button:hover {
+    background: var(--peacock-dark);
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+button:disabled {
+    cursor: wait;
+}
+
+button.secondary {
+    background: transparent;
+    color: var(--peacock);
+}
+
+button.secondary:hover {
+    background: var(--peacock);
+    color: white;
+}
+
+button.danger {
+    border-color: var(--danger);
+    background: transparent;
+    color: var(--danger);
+}
+
+button.danger:hover {
+    background: var(--danger);
+    color: white;
+}
+
+/* A band of light passes over the main buttons */
+button[type="submit"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+    transform: translateX(-100%);
+}
+
+button[type="submit"]:hover::after {
+    transform: translateX(100%);
+    transition: transform 0.7s;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--marigold);
+    outline-offset: 2px;
+}
+
+/* ---------- Text boxes with floating labels ---------- */
+.field {
+    position: relative;
+    display: block;
+}
+
+.field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 25px 16px 8px;
+    border: 2px solid #7d989c;
+    border-radius: 14px;
+    background: white;
+    color: var(--ink);
+    font: 400 17px/1.4 "Hind", "Segoe UI", sans-serif;
+    transition: border-color 0.2s, box-shadow 0.25s;
+}
+
+.field span {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.3;
+    pointer-events: none;
+    transform-origin: left top;
+    transition: transform 0.25s var(--glide), color 0.2s;
+}
+
+.field input:focus {
+    outline: none;
+    border-color: var(--peacock);
+    box-shadow: 0 0 0 4px rgba(249, 182, 26, 0.55);
+}
+
+.field input:focus + span,
+.field input:not(:placeholder-shown) + span {
+    color: var(--peacock);
+    transform: translateY(-11px) scale(0.78);
+}
+
+/* ---------- Messages ---------- */
+.message {
+    padding: 11px 16px;
+    border-left: 6px solid var(--danger);
+    border-radius: 10px;
+    background: #fbeae8;
+    color: #7c211b;
+    font-weight: 500;
+    animation: pop 0.45s var(--spring);
+}
+
+.message.success {
+    border-color: #23784b;
+    background: #dcf3e4;
+    color: #14502f;
+}
+
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 5;
+    max-width: calc(100vw - 48px);
+}
+
+.toast .message {
+    box-shadow: 0 14px 34px rgba(3, 30, 37, 0.3);
+    animation: slide-in 0.5s var(--spring);
+}
+
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    box-sizing: border-box;
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: spin 0.8s linear infinite;
+}
+
+/* ---------- Login page ---------- */
+.login-page {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    min-height: 100svh;
+    overflow: hidden;
+    background: var(--peacock-dark);
+}
+
+/* Large soft lights that move slowly behind the card */
+.glow {
+    position: absolute;
+    width: 46vw;
+    height: 46vw;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.75;
+    animation: wander 16s ease-in-out infinite alternate;
+}
+
+.glow-1 {
+    top: -18vw;
+    left: -12vw;
+    background: #12909a;
+}
+
+.glow-2 {
+    bottom: -24vw;
+    left: 4vw;
+    background: var(--coral);
+    animation-duration: 21s;
+    animation-direction: alternate-reverse;
+}
+
+.glow-3 {
+    top: 6vw;
+    left: 34vw;
+    width: 30vw;
+    height: 30vw;
+    background: var(--marigold);
+    opacity: 0.5;
+    animation-duration: 18s;
+}
+
+.doodles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.doodles svg {
+    position: absolute;
+    bottom: -90px;
+    width: var(--size);
+    height: var(--size);
+    fill: none;
+    stroke: white;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    opacity: 0.3;
+    animation: rise var(--time) linear var(--delay) infinite;
+}
+
+.id-side {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    perspective: 1100px;
+}
+
+/* Drops in from the top, then keeps swaying gently */
+.id-hanger {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    max-width: 400px;
-    margin: 20px 0;
+    align-items: center;
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    animation:
+        drop 1.3s var(--spring) both,
+        sway 6s ease-in-out 1.3s infinite;
 }
- 
-input {
-    padding: 12px;
-    border: 1px solid #bbb;
-    border-radius: 5px;
+
+.lanyard {
+    width: 36px;
+    height: max(70px, calc(50svh - 245px));
+    background: repeating-linear-gradient(135deg, var(--marigold) 0 16px, #ffcb4f 16px 32px);
 }
- 
-button {
-    padding: 10px 18px;
-    background: #1769aa;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin: 5px;
+
+.clip {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 34px;
+    margin: -4px 0 -18px;
+    border: 5px solid #d3dcde;
+    border-radius: 10px;
 }
- 
-button:hover {
-    background: #104b80;
+
+.id-shake {
+    animation: shake 0.6s;
 }
- 
-table {
+
+.id-card {
+    position: relative;
+    width: 310px;
+    box-sizing: border-box;
+    padding: 34px 24px 24px;
+    overflow: hidden;
+    border-radius: 24px;
+    background: white;
+    text-align: center;
+    box-shadow: 0 34px 60px rgba(0, 0, 0, 0.45);
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.25s ease-out;
+}
+
+/* Hologram shine that follows the mouse */
+.id-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 107, 74, 0.3) 42%, rgba(249, 182, 26, 0.35) 50%, rgba(18, 144, 154, 0.35) 58%, transparent 70%);
+    background-size: 260% 100%;
+    background-position: var(--shine, 20%) 0;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    transition: background-position 0.3s ease-out;
+}
+
+.photo {
+    display: block;
+    object-fit: cover;
+    object-position: center 20%;
+    background: #f9d98b;
+}
+
+.id-card .photo {
+    width: 230px;
+    height: 270px;
+    margin: 0 auto 16px;
+    border-radius: 14px;
+}
+
+.id-card h2 {
+    font-size: 30px;
+}
+
+.id-card p {
+    color: var(--muted);
+}
+
+.login-side {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+    border-radius: 56px 0 0 56px;
+    background: var(--mist);
+    animation: panel-in 0.9s var(--glide) both;
+}
+
+.login {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
     width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
+    max-width: 400px;
 }
- 
-th, td {
-    border: 1px solid #ddd;
-    padding: 12px;
-    text-align: left;
+
+.login h1 {
+    font-size: clamp(42px, 4.6vw, 64px);
+    font-weight: 800;
+    line-height: 1;
 }
- 
-th {
-    background: #1769aa;
+
+/* Each word of the title rises into view */
+.login h1 span {
+    display: inline-block;
+    overflow: hidden;
+    padding-top: 0.12em;
+    vertical-align: top;
+}
+
+.login h1 b {
+    display: inline-block;
+    font-weight: inherit;
+    animation: word-up 0.8s var(--glide) 0.45s both;
+}
+
+.login h1 span:nth-child(2) b {
+    animation-delay: 0.57s;
+}
+
+.login h1 span:nth-child(3) b {
+    animation-delay: 0.69s;
+}
+
+.login > p:not(.message) {
+    color: var(--muted);
+}
+
+.login button {
+    margin-top: 6px;
+    padding: 14px;
+    font-size: 18px;
+}
+
+/* ---------- Dashboard ---------- */
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px max(24px, calc(50vw - 560px));
+    background: linear-gradient(100deg, #062f3a, #0f7c86, #7c3f98, #0b5563, #062f3a);
+    background-size: 300% 100%;
+    animation:
+        slide-down 0.7s var(--glide) both,
+        flow 18s linear infinite;
+}
+
+.topbar .photo {
+    width: 58px;
+    height: 58px;
+    flex: none;
+    border: 3px solid var(--marigold);
+    border-radius: 50%;
+    animation: pop 0.6s var(--spring) 0.35s both;
+}
+
+.topbar h1 {
+    flex: 1;
     color: white;
+    font-size: 28px;
 }
- 
-.message {
-    color: green;
-    font-weight: bold;
+
+.topbar button {
+    border-color: white;
+    background: transparent;
+}
+
+.topbar button:hover {
+    background: white;
+    color: var(--peacock-dark);
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 36px 48px;
+    align-items: start;
+    width: 100%;
+    max-width: 1168px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+}
+
+.add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: rise-in 0.7s var(--glide) 0.15s both;
+}
+
+.add-form h2, .list-heading h2 {
+    font-size: 30px;
+}
+
+.list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.list-heading button {
+    flex: none;
+}
+
+.count {
+    display: inline-block;
+    min-width: 34px;
+    box-sizing: border-box;
+    margin-left: 12px;
+    padding: 3px 9px 0;
+    border-radius: 999px;
+    background: var(--marigold);
+    font-size: 21px;
+    text-align: center;
+    animation: pop 0.5s var(--spring);
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 34px 22px;
+    margin: 0;
+    padding: 12px 0 0;
+    list-style: none;
+}
+
+/* Every student gets a small ID card */
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 18px;
+    border-radius: 20px;
+    background: linear-gradient(var(--c) 62px, white 62px);
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(6, 47, 58, 0.16);
+    animation: deal 0.6s var(--spring) calc(var(--i) * 80ms + 0.2s) backwards;
+    transition: transform 0.35s var(--spring), box-shadow 0.3s;
+}
+
+.card::before {
+    content: "";
+    width: 44px;
+    height: 9px;
+    margin-top: 11px;
+    border-radius: 9px;
+    background: var(--mist);
+}
+
+.card:hover {
+    transform: translateY(-8px) rotate(-1.5deg);
+    box-shadow: 0 22px 34px rgba(6, 47, 58, 0.26);
+}
+
+.badge {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 70px;
+    height: 70px;
+    margin: 12px 0 10px;
+    box-sizing: border-box;
+    border: 5px solid white;
+    border-radius: 50%;
+    background: var(--c);
+    color: white;
+    font: 700 25px/1 "Baloo 2", "Segoe UI", sans-serif;
+}
+
+.card h3 {
+    max-width: 100%;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.card p {
+    max-width: 100%;
+    margin-bottom: 2px;
+    overflow-wrap: anywhere;
+}
+
+.card small {
+    margin-bottom: 14px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.actions button {
+    padding: 6px 15px;
+    font-size: 15px;
+}
+
+/* A new or edited card flips over once */
+.card.fresh {
+    z-index: 1;
+    animation: flip 0.9s var(--glide);
+}
+
+.card.leaving {
+    animation: leave 0.5s ease-in forwards;
+    pointer-events: none;
+}
+
+.confetti {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+}
+
+.confetti i {
+    position: absolute;
+    width: 9px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--c);
+    opacity: 0;
+    animation: burst 1.3s ease-out 0.45s;
+}
+
+.empty {
+    padding: 34px 26px;
+    border: 3px dashed #8fabad;
+    border-radius: 20px;
+    color: var(--muted);
+    animation: rise-in 0.6s var(--glide) 0.25s both;
+}
+
+/* ---------- Pop-up boxes ---------- */
+.popup-background {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(4, 32, 40, 0.7);
+    backdrop-filter: blur(5px);
+    animation: fade 0.25s;
+}
+
+.popup {
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    padding: 26px;
+    border-top: 10px solid var(--marigold);
+    border-radius: 24px;
+    background: white;
+    box-shadow: 0 34px 60px rgba(0, 0, 0, 0.4);
+    animation: pop 0.45s var(--spring);
+}
+
+.popup h2 {
+    margin-bottom: 14px;
+    font-size: 28px;
+}
+
+.popup-details {
+    margin: 12px 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--mist);
+    overflow-wrap: anywhere;
+}
+
+.popup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.popup-error {
+    color: var(--danger);
+    font-weight: 600;
+    animation: shake 0.5s;
+}
+
+.popup-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* ---------- Animations ---------- */
+@keyframes drop {
+    from { transform: translateY(-105%); }
+}
+@keyframes sway {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(2.2deg); }
+    75% { transform: rotate(-2.2deg); }
+}
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-14px); }
+    40%, 80% { transform: translateX(14px); }
+}
+@keyframes wander {
+    from { transform: translate(-4%, -4%) scale(1); }
+    to { transform: translate(16%, 14%) scale(1.25); }
+}
+@keyframes rise {
+    from { transform: translateY(0) rotate(0); }
+    to { transform: translateY(calc(-100svh - 180px)) rotate(300deg); }
+}
+@keyframes panel-in {
+    from { transform: translateX(100%); }
+}
+@keyframes panel-up {
+    from { transform: translateY(100%); }
+}
+@keyframes word-up {
+    from { transform: translateY(115%); }
+}
+@keyframes slide-down {
+    from { transform: translateY(-100%); }
+}
+@keyframes flow {
+    to { background-position: 300% 0; }
+}
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(26px); }
+}
+@keyframes slide-in {
+    from { opacity: 0; transform: translateX(110%); }
+}
+@keyframes pop {
+    from { opacity: 0; transform: scale(0.7); }
+}
+@keyframes fade {
+    from { opacity: 0; }
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+@keyframes deal {
+    from { opacity: 0; transform: translateY(60px) rotate(9deg) scale(0.8); }
+}
+@keyframes flip {
+    from { transform: perspective(900px) rotateY(-180deg) scale(0.7); }
+    60% { transform: perspective(900px) rotateY(12deg) scale(1.1); }
+}
+@keyframes leave {
+    to { opacity: 0; transform: translateY(90px) rotate(14deg) scale(0.6); }
+}
+@keyframes burst {
+    0% { opacity: 1; transform: translate(0, 0); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 50px)) rotate(var(--turn)); }
+}
+
+/* ---------- Phones and small screens ---------- */
+@media (max-width: 800px) {
+    .login-page {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+
+    .glow {
+        width: 90vw;
+        height: 90vw;
+    }
+
+    .id-side {
+        padding-bottom: 34px;
+    }
+
+    .lanyard {
+        height: 34px;
+    }
+
+    .id-card {
+        width: 210px;
+        padding: 26px 16px 14px;
+        border-radius: 18px;
+    }
+
+    .id-card .photo {
+        width: 130px;
+        height: 145px;
+        margin-bottom: 8px;
+    }
+
+    .login-side {
+        align-items: flex-start;
+        padding: 34px 24px 48px;
+        border-radius: 36px 36px 0 0;
+        animation-name: panel-up;
+    }
+
+    .topbar h1 {
+        font-size: 20px;
+    }
+
+    .dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 28px;
+    }
+
+    .list-heading h2 {
+        font-size: 25px;
+    }
+
+    .count {
+        margin-left: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cards {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 22px 14px;
+    }
+
+    .card {
+        padding: 0 8px 16px;
+    }
+
+    .actions {
+        gap: 6px;
+    }
+
+    .actions button {
+        padding: 6px 11px;
+    }
+}
+
+/* For people who have turned animations off on their device */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .doodles {
+        display: none;
+    }
+
+    .id-card {
+        transform: none;
+    }
 }
