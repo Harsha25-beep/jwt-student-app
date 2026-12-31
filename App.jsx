@@ -12,7 +12,7 @@ const PHOTO_URL =
     "https://raw.githubusercontent.com/Harsha25-beep/jwt-student-app/main/my-photo.jpg";
 
 // Drawing shown when there is no photo
-function DemoPhoto() {
+function DemoPhoto({ shirt = "#0b5563", backdrop = "#f9d98b" }) {
     return (
         <svg
             className="photo"
@@ -21,8 +21,8 @@ function DemoPhoto() {
             role="img"
             aria-label="Drawing of a student"
         >
-            <rect width="210" height="250" fill="#f9d98b" />
-            <path d="M14 250c0-46 36-66 91-66s91 20 91 66z" fill="#0b5563" />
+            <rect width="210" height="250" fill={backdrop} />
+            <path d="M14 250c0-46 36-66 91-66s91 20 91 66z" fill={shirt} />
             <path d="M80 150h50v40c0 14-11 25-25 25s-25-11-25-25z" fill="#a9683f" />
             <path d="M76 184l29 32-22 18-19-44z" fill="#ffffff" />
             <path d="M134 184l-29 32 22 18 19-44z" fill="#ffffff" />
@@ -115,6 +115,53 @@ function Confetti() {
     );
 }
 
+// Shrink a chosen photo to ID card size before sending it
+async function shrinkPhoto(file) {
+    const picture = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = 240;
+    canvas.height = 280;
+
+    // Fill the whole canvas and cut off what does not fit
+    const scale = Math.max(240 / picture.width, 280 / picture.height);
+    const width = picture.width * scale;
+    const height = picture.height * scale;
+    const pen = canvas.getContext("2d");
+    pen.fillStyle = "white";
+    pen.fillRect(0, 0, 240, 280);
+    pen.drawImage(
+        picture,
+        (240 - width) / 2,
+        (280 - height) * 0.2,
+        width,
+        height
+    );
+
+    return canvas.toDataURL("image/jpeg", 0.82);
+}
+
+function StudentPhoto({ student }) {
+    if (student.photo) {
+        return (
+            <img
+                className="photo"
+                src={student.photo}
+                alt={`Photo of ${student.name}`}
+            />
+        );
+    }
+
+    return <DemoPhoto shirt="var(--c)" />;
+}
+
+// Details on the back of the card: [name in the data, label]
+const detailLabels = [
+    ["year", "Year"],
+    ["city", "City"],
+    ["email", "Email"],
+    ["phone", "Phone"]
+];
+
 // "Meena Kumari" becomes "MK"
 function initials(name) {
     return name
@@ -170,6 +217,8 @@ function App() {
     const [denied, setDenied] = useState(false);
     const [fresh, setFresh] = useState(null);
     const [leavingId, setLeavingId] = useState(null);
+    // The student whose card is turned over
+    const [flippedId, setFlippedId] = useState(null);
 
     // Hide success messages after 4 seconds
     useEffect(() => {
@@ -279,6 +328,21 @@ function App() {
         setEditing({ ...student });
     };
 
+    // Put the chosen photo into the edit form
+    const choosePhoto = async (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+
+        try {
+            const photo = await shrinkPhoto(file);
+            setEditError("");
+            setEditing(current => current && { ...current, photo });
+        } catch {
+            setEditError("This photo can't be opened. Choose a JPG or PNG.");
+        }
+    };
+
     // Save the edited details
     const saveEdit = async (e) => {
         e.preventDefault();
@@ -286,7 +350,15 @@ function App() {
         try {
             await axios.put(
                 `${API}/students/${editing.id}`,
-                { name: editing.name, course: editing.course },
+                {
+                    name: editing.name,
+                    course: editing.course,
+                    year: editing.year,
+                    city: editing.city,
+                    email: editing.email,
+                    phone: editing.phone,
+                    photo: editing.photo
+                },
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -475,6 +547,11 @@ function App() {
                         <ul className="cards">
                             {students.map((student, i) => {
                                 const isFresh = fresh?.id === student.id;
+                                const isFlipped = flippedId === student.id;
+                                const flip = () =>
+                                    setFlippedId(
+                                        isFlipped ? null : student.id
+                                    );
 
                                 return (
                                     <li
@@ -482,6 +559,7 @@ function App() {
                                         className={[
                                             "card",
                                             isFresh && "fresh",
+                                            isFlipped && "flipped",
                                             leavingId === student.id &&
                                                 "leaving"
                                         ].filter(Boolean).join(" ")}
@@ -489,33 +567,77 @@ function App() {
                                             "--i": i,
                                             "--c": `var(--c${student.id % 5})`
                                         }}
+                                        onClick={(e) => {
+                                            // Edit and Delete do not flip it
+                                            if (!e.target.closest(".actions")) {
+                                                flip();
+                                            }
+                                        }}
                                     >
-                                        <span className="badge">
-                                            {initials(student.name)}
-                                            {isFresh && fresh.added && (
-                                                <Confetti />
-                                            )}
-                                        </span>
-                                        <h3>{student.name}</h3>
-                                        <p>{student.course}</p>
-                                        <small>ID {student.id}</small>
-                                        <div className="actions">
-                                            <button
-                                                className="secondary"
-                                                onClick={() =>
-                                                    openEdit(student)
-                                                }
+                                        <div className="flipper">
+                                            <div
+                                                className="face front"
+                                                inert={isFlipped}
                                             >
-                                                Edit
-                                            </button>
-                                            <button
-                                                className="danger"
-                                                onClick={() =>
-                                                    deleteStudent(student.id)
-                                                }
+                                                <span className="badge">
+                                                    {initials(student.name)}
+                                                    {isFresh && fresh.added && (
+                                                        <Confetti />
+                                                    )}
+                                                </span>
+                                                <h3>{student.name}</h3>
+                                                <p>{student.course}</p>
+                                                <small>ID {student.id}</small>
+                                                <button className="turn">
+                                                    View details
+                                                </button>
+                                                <div className="actions">
+                                                    <button
+                                                        className="secondary"
+                                                        onClick={() =>
+                                                            openEdit(student)
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        className="danger"
+                                                        onClick={() =>
+                                                            deleteStudent(
+                                                                student.id
+                                                            )
+                                                        }
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div
+                                                className="face back"
+                                                inert={!isFlipped}
                                             >
-                                                Delete
-                                            </button>
+                                                <StudentPhoto
+                                                    student={student}
+                                                />
+                                                <h3>{student.name}</h3>
+                                                <dl>
+                                                    {detailLabels.map(
+                                                        ([key, label]) => (
+                                                            <div key={key}>
+                                                                <dt>{label}</dt>
+                                                                <dd>
+                                                                    {student[key] ||
+                                                                        "Not added"}
+                                                                </dd>
+                                                            </div>
+                                                        )
+                                                    )}
+                                                </dl>
+                                                <button className="turn">
+                                                    Turn back
+                                                </button>
+                                            </div>
                                         </div>
                                     </li>
                                 );
@@ -559,6 +681,36 @@ function App() {
                     onClose={() => setEditing(null)}
                 >
                     <form onSubmit={saveEdit} className="popup-form">
+                        <div
+                            className="photo-picker"
+                            style={{ "--c": `var(--c${editing.id % 5})` }}
+                        >
+                            <StudentPhoto student={editing} />
+                            <div>
+                                <label className="choose-photo">
+                                    Choose photo
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={choosePhoto}
+                                    />
+                                </label>
+                                {editing.photo && (
+                                    <button
+                                        type="button"
+                                        className="danger"
+                                        onClick={() =>
+                                            setEditing({
+                                                ...editing,
+                                                photo: ""
+                                            })
+                                        }
+                                    >
+                                        Remove photo
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                         <Field
                             label="Name"
                             autoFocus
@@ -581,6 +733,54 @@ function App() {
                                 })
                             }
                             required
+                        />
+                        <div className="field-pair">
+                            <Field
+                                label="Year"
+                                maxLength={80}
+                                value={editing.year || ""}
+                                onChange={e =>
+                                    setEditing({
+                                        ...editing,
+                                        year: e.target.value
+                                    })
+                                }
+                            />
+                            <Field
+                                label="City"
+                                maxLength={80}
+                                value={editing.city || ""}
+                                onChange={e =>
+                                    setEditing({
+                                        ...editing,
+                                        city: e.target.value
+                                    })
+                                }
+                            />
+                        </div>
+                        <Field
+                            label="Email"
+                            type="email"
+                            maxLength={80}
+                            value={editing.email || ""}
+                            onChange={e =>
+                                setEditing({
+                                    ...editing,
+                                    email: e.target.value
+                                })
+                            }
+                        />
+                        <Field
+                            label="Phone"
+                            type="tel"
+                            maxLength={80}
+                            value={editing.phone || ""}
+                            onChange={e =>
+                                setEditing({
+                                    ...editing,
+                                    phone: e.target.value
+                                })
+                            }
                         />
                         {editError && (
                             <p className="popup-error" role="alert">
